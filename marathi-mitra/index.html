@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E8590C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>मराठी मित्र</title>
+<style>
+:root{--o:#E8590C;--o2:#FFF1E6;--g:#2B8A3E;--r:#C92A2A;--t:#212529;--m:#6c757d;--b:#fff;--bg:#faf7f3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--t);padding-bottom:76px}
+header{background:var(--o);color:#fff;padding:14px 16px calc(14px);position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:12px;opacity:.9}
+main{padding:14px;max-width:640px;margin:auto}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #e5e5e5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 4px;font-size:12px;color:var(--m)}
+nav button b{display:block;font-size:20px}nav button.on{color:var(--o);font-weight:600}
+.card{background:var(--b);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+label{font-size:12px;color:var(--m);display:block;margin-bottom:6px}
+textarea,select{width:100%;font-size:17px;padding:10px;border:1px solid #ddd;border-radius:10px;font-family:inherit}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button.btn{flex:1;min-width:110px;border:0;border-radius:10px;padding:12px;font-size:15px;background:var(--o);color:#fff;font-weight:600}
+button.alt{background:var(--o2);color:var(--o)}
+button.mic{background:#1c7ed6}button.mic.rec{background:var(--r);animation:p 1s infinite}
+@keyframes p{50%{opacity:.6}}
+.out{font-size:24px;line-height:1.5;color:var(--o);font-weight:600;word-break:break-word}
+.small{font-size:13px;color:var(--m)}
+.msg{font-size:13px;padding:8px 10px;border-radius:8px;background:#fff3bf;margin-top:8px}
+.ok{color:var(--g);font-weight:600}.bad{color:var(--r);font-weight:600}
+.w{display:inline-block;padding:2px 6px;margin:2px;border-radius:6px;font-size:18px}
+.w.y{background:#d3f9d8}.w.n{background:#ffe3e3;text-decoration:line-through}.w.x{background:#fff3bf}
+.score{font-size:32px;font-weight:700}
+img.prev{max-width:100%;border-radius:10px;margin-top:10px}
+.hint{display:none}
+progress{width:100%}
+</style>
+</head>
+<body>
+<header><h1>मराठी मित्र · Marathi Mitra</h1><p>बोलून मराठी शिका · Learn spoken Marathi</p></header>
+<main>
+
+<!-- TAB 1: Hindi -> Marathi -->
+<section id="t1" class="tab on">
+  <div class="card">
+    <label>हिंदी में बोलें या लिखें (Speak or type in Hindi)</label>
+    <textarea id="hiIn" placeholder="जैसे: मुझे पानी चाहिए"></textarea>
+    <div class="small" style="margin-top:6px">Tip: tap the 🎤 on your phone keyboard and speak Hindi into this box. No app permission needed.</div>
+    <div class="row">
+      <button class="btn mic" id="hiMic">🎤 हिंदी बोलें</button>
+      <button class="btn" id="hiGo">मराठीत अनुवाद</button>
+    </div>
+    <div id="hiMsg"></div>
+  </div>
+  <div class="card" id="hiOutCard" style="display:none">
+    <label>मराठी (Marathi)</label>
+    <div class="out" id="hiOut"></div>
+    <div class="row">
+      <button class="btn" id="hiPlay">🔊 ऐका</button>
+      <button class="btn alt" id="hiSlow">🐢 हळू</button>
+      <button class="btn alt" id="hiCopy">📋 Copy</button>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 2: Practice -->
+<section id="t2" class="tab">
+  <div class="card">
+    <label>खालील वाक्य मराठीत बोला (Say this in Marathi)</label>
+    <div style="font-size:22px;font-weight:600" id="pHi"></div>
+    <div class="row">
+      <button class="btn alt" id="pHint">💡 उत्तर दाखवा</button>
+      <button class="btn alt" id="pNext">➡️ पुढचे</button>
+    </div>
+    <div id="pHintBox" class="hint out" style="margin-top:10px"></div>
+    <label style="margin-top:12px">मराठीत उत्तर लिहा किंवा कीबोर्डवरील 🎤 वापरून बोला (Type, or tap the 🎤 on your keyboard and speak Marathi)</label>
+    <textarea id="pType" placeholder="येथे मराठी वाक्य बोला/लिहा"></textarea>
+    <div class="row"><button class="btn" id="pCheck">✅ तपासा (Check)</button></div>
+    <div class="small" style="margin-top:6px">Tip: set your keyboard voice language to Marathi (Gboard: long-press the space bar). No app permission needed.</div>
+    <div class="row"><button class="btn mic" id="pMic">🎤 (Optional) App mic</button></div>
+    <div id="pMsg"></div>
+  </div>
+  <div class="card" id="pRes" style="display:none">
+    <div class="small">तुम्ही म्हणालात (You said)</div>
+    <div id="pHeard" style="font-size:20px;margin-bottom:8px"></div>
+    <div class="score" id="pScore"></div>
+    <div id="pDiff" style="margin:8px 0"></div>
+    <div class="small">योग्य वाक्य (Correct sentence)</div>
+    <div class="out" id="pCorrect"></div>
+    <div class="row"><button class="btn" id="pPlay">🔊 योग्य उच्चार ऐका</button></div>
+  </div>
+  <div class="card">
+    <label>मुक्त सराव (Free practice): कोणतेही मराठी वाक्य बोला</label>
+    <div class="row"><button class="btn mic" id="fMic">🎤 बोला</button></div>
+    <div id="fOut" style="margin-top:10px"></div>
+    <div class="small" style="margin-top:6px">App shows what it heard and the Hindi meaning, so you can check whether you said what you meant.</div>
+  </div>
+</section>
+
+<!-- TAB 3: Photo -->
+<section id="t3" class="tab">
+  <div class="card">
+    <label>फोटो काढा / निवडा (Take or choose a photo)</label>
+    <input type="file" id="img" accept="image/*" capture="environment" style="width:100%">
+    <label style="margin-top:10px">फोटोतील भाषा (Language in photo)</label>
+    <select id="srcLang"><option value="eng">English</option><option value="hin">हिंदी (Hindi)</option></select>
+    <img id="prev" class="prev" style="display:none">
+    <div class="row"><button class="btn" id="ocrGo">मराठीत भाषांतर</button></div>
+    <progress id="prog" value="0" max="1" style="display:none;margin-top:10px"></progress>
+    <div id="ocrMsg"></div>
+  </div>
+  <div class="card" id="ocrCard" style="display:none">
+    <label>वाचलेला मजकूर (Detected text – you can edit)</label>
+    <textarea id="ocrText"></textarea>
+    <div class="row"><button class="btn alt" id="ocrRe">🔄 पुन्हा भाषांतर</button></div>
+    <label style="margin-top:12px">मराठी (Marathi)</label>
+    <div class="out" id="ocrOut"></div>
+    <div class="row"><button class="btn" id="ocrPlay">🔊 ऐका</button><button class="btn alt" id="ocrSlow">🐢 हळू</button></div>
+  </div>
+</section>
+
+</main>
+<nav>
+  <button class="on" data-t="t1"><b>🗣️</b>हिंदी→मराठी</button>
+  <button data-t="t2"><b>🎯</b>सराव</button>
+  <button data-t="t3"><b>📷</b>फोटो</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const PHRASES=[
+["आप कैसे हैं?","नमस्कार, तुम्ही कसे आहात?"],
+["मुझे मराठी सीखनी है।","मला मराठी शिकायची आहे."],
+["आपका नाम क्या है?","तुमचे नाव काय आहे?"],
+["यह कितने रुपये का है?","हे किती रुपयांना आहे?"],
+["मुझे पानी चाहिए।","मला पाणी हवे आहे."],
+["स्टेशन कहाँ है?","स्टेशन कुठे आहे?"],
+["कृपया धीरे बोलिए।","कृपया हळू बोला."],
+["मुझे समझ नहीं आया।","मला समजले नाही."],
+["आज मौसम बहुत अच्छा है।","आज हवामान खूप छान आहे."],
+["मुझे भूख लगी है।","मला भूक लागली आहे."],
+["क्या आप मदद करेंगे?","तुम्ही मदत कराल का?"],
+["धन्यवाद, फिर मिलेंगे।","धन्यवाद, पुन्हा भेटू."],
+["मैं घर जा रहा हूँ।","मी घरी जात आहे."],
+["यहाँ पास में अस्पताल कहाँ है?","जवळपास रुग्णालय कुठे आहे?"]
+];
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.t).classList.add('on');
+});
+
+/* ---------- translation (MyMemory free API, needs internet) ---------- */
+async function tr(text,from,to){
+  text=text.trim(); if(!text) return '';
+  const parts=[];let cur='';
+  text.split(/(?<=[.!?।\n])\s*/).forEach(s=>{
+    if((cur+' '+s).length>450){if(cur)parts.push(cur);cur=s}else cur=(cur?cur+' ':'')+s;
+  });
+  if(cur)parts.push(cur);
+  const out=[];
+  for(const p of parts){
+    const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(p)+'&langpair='+from+'|'+to);
+    if(!r.ok) throw new Error('Translation service error');
+    const j=await r.json();
+    if(j.responseStatus && j.responseStatus!=200) throw new Error(j.responseDetails||'Translation failed');
+    out.push(j.responseData.translatedText);
+  }
+  return out.join(' ');
+}
+
+/* ---------- speech output ---------- */
+let voices=[];
+function loadVoices(){voices=speechSynthesis.getVoices()}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(text,rate=1,msgEl){
+  if(!('speechSynthesis' in window)){alert('Audio not supported on this device.');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  let v=voices.find(v=>v.lang.toLowerCase().replace('_','-').startsWith('mr'));
+  if(v){u.voice=v;u.lang=v.lang}
+  else{
+    u.lang='mr-IN';
+    const hv=voices.find(v=>v.lang.toLowerCase().replace('_','-').startsWith('hi'));
+    if(hv){u.voice=hv;u.lang=hv.lang}
+    if(msgEl) msgEl.innerHTML='<div class="msg">या फोनवर मराठी आवाज नाही; जवळचा आवाज वापरला. Install a Marathi voice: Settings → Text-to-speech → Google → Install voice data → Marathi.</div>';
+  }
+  u.rate=rate;speechSynthesis.speak(u);
+}
+
+/* ---------- speech input ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+async function listen(lang,btn,msgEl,onText){
+  const show=m=>{msgEl.innerHTML='<div class="msg">'+m+'</div>'};
+  const ua=navigator.userAgent;
+  if(location.protocol==='file:'||!window.isSecureContext){
+    show('<b>Microphone cannot work here.</b> The app was opened from a file or an insecure address. Open it from its <b>https://</b> link (see README: host free on Netlify) in Chrome, then try again.');return}
+  if(/FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\/|; wv\)|Gmail/i.test(ua)){
+    show('This looks like an in-app viewer (email/WhatsApp/etc.), which blocks the microphone. Tap <b>⋮ → Open in Chrome</b> and try again.');return}
+  if(!SR){show('या ब्राउझरमध्ये बोलणे ओळखता येत नाही. Speech recognition is not supported here. Please use <b>Google Chrome</b> on Android (or Safari on iPhone with Dictation on).');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){show('This browser cannot access the microphone. Use Google Chrome.');return}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    st.getTracks().forEach(t=>t.stop());
+  }catch(err){
+    if(err.name==='NotAllowedError'||err.name==='SecurityError'){
+      show('<b>Microphone is blocked.</b> Fix: tap the 🔒 / ⓘ icon next to the address bar → <b>Permissions → Microphone → Allow</b>, then reload. If you installed the app: long-press the app icon → App info → Permissions → Microphone → Allow.')
+    }else if(err.name==='NotFoundError'){show('No microphone found on this device.')}
+    else if(err.name==='NotReadableError'){show('The microphone is being used by another app. Close it and try again.')}
+    else show('Microphone error: '+err.name);
+    return}
+  const r=new SR();r.lang=lang;r.interimResults=false;r.maxAlternatives=1;
+  const old=btn.textContent;
+  btn.classList.add('rec');btn.textContent='🎙️ ऐकत आहे…';msgEl.innerHTML='';
+  r.onresult=e=>onText(e.results[0][0].transcript);
+  r.onerror=e=>{msgEl.innerHTML='<div class="msg">'+(e.error==='not-allowed'?'Microphone permission denied. Allow the microphone in browser/site settings and try again.':e.error==='no-speech'?'काहीही ऐकू आले नाही. Try again.':'Mic error: '+e.error)+'</div>'};
+  r.onend=()=>{btn.classList.remove('rec');btn.textContent=old};
+  try{r.start()}catch(e){}
+}
+
+/* ---------- TAB 1 ---------- */
+let lastMr='';
+$('hiMic').onclick=()=>listen('hi-IN',$('hiMic'),$('hiMsg'),t=>{$('hiIn').value=t;go()});
+$('hiGo').onclick=go;
+async function go(){
+  const t=$('hiIn').value.trim();if(!t)return;
+  $('hiMsg').innerHTML='<div class="small">अनुवाद करत आहे…</div>';
+  try{
+    lastMr=await tr(t,'hi','mr');
+    $('hiOut').textContent=lastMr;$('hiOutCard').style.display='block';$('hiMsg').innerHTML='';
+    speak(lastMr,1,$('hiMsg'));
+  }catch(e){$('hiMsg').innerHTML='<div class="msg">'+e.message+' (Internet needed)</div>'}
+}
+$('hiPlay').onclick=()=>speak(lastMr,1,$('hiMsg'));
+$('hiSlow').onclick=()=>speak(lastMr,.6,$('hiMsg'));
+$('hiCopy').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(lastMr);
+
+/* ---------- TAB 2 ---------- */
+let pi=Math.floor(Math.random()*PHRASES.length);
+function showPhrase(){
+  $('pHi').textContent=PHRASES[pi][0];$('pHintBox').textContent=PHRASES[pi][1];
+  $('pHintBox').style.display='none';$('pRes').style.display='none';$('pMsg').innerHTML='';
+}
+showPhrase();
+$('pNext').onclick=()=>{pi=(pi+1)%PHRASES.length;showPhrase()};
+$('pHint').onclick=()=>{$('pHintBox').style.display='block'};
+const norm=s=>s.replace(/[.,!?।\-"'“”‘’]/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+function lcs(a,b){
+  const n=a.length,m=b.length,d=Array.from({length:n+1},()=>Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  const hitA=new Set(),hitB=new Set();let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){hitA.add(i);hitB.add(j);i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+  return[hitA,hitB];
+}
+function checkAnswer(heard){
+  const ref=PHRASES[pi][1],a=norm(ref),b=norm(heard),[hA,hB]=lcs(a,b);
+  const score=Math.round(hA.size/a.length*100);
+  $('pHeard').textContent=heard;
+  $('pScore').innerHTML=(score>=85?'<span class="ok">':'<span class="bad">')+score+'%</span> '+(score>=85?'👏 छान!':score>=50?'जवळपास बरोबर':'पुन्हा प्रयत्न करा');
+  let h='';
+  a.forEach((w,i)=>h+='<span class="w '+(hA.has(i)?'y':'n')+'">'+w+'</span>');
+  const extra=b.filter((_,i)=>!hB.has(i));
+  if(extra.length)h+='<div class="small">अतिरिक्त/चुकीचे शब्द (extra or wrong words): '+extra.map(w=>'<span class="w x">'+w+'</span>').join('')+'</div>';
+  $('pDiff').innerHTML='<div class="small">हिरवे = बरोबर, लाल = चुकलेले · green = correct, red = missed</div>'+h;
+  $('pCorrect').textContent=ref;$('pRes').style.display='block';
+}
+$('pCheck').onclick=()=>{const v=$('pType').value.trim();if(v)checkAnswer(v)};
+$('pMic').onclick=()=>listen('mr-IN',$('pMic'),$('pMsg'),h=>{$('pType').value=h;checkAnswer(h)});
+$('pPlay').onclick=()=>speak(PHRASES[pi][1],.8,$('pMsg'));
+$('fMic').onclick=()=>listen('mr-IN',$('fMic'),$('fOut'),async heard=>{
+  $('fOut').innerHTML='<div class="out">'+heard+'</div><div class="small">हिंदी अर्थ: …</div>';
+  try{const hi=await tr(heard,'mr','hi');$('fOut').innerHTML='<div class="out">'+heard+'</div><div class="small">हिंदी अर्थ: <b>'+hi+'</b></div>'}
+  catch(e){$('fOut').innerHTML+='<div class="msg">'+e.message+'</div>'}
+});
+
+/* ---------- TAB 3 ---------- */
+let file=null,ocrMr='';
+$('img').onchange=e=>{
+  file=e.target.files[0];if(!file)return;
+  $('prev').src=URL.createObjectURL(file);$('prev').style.display='block';
+};
+function loadTess(){
+  return new Promise((res,rej)=>{
+    if(window.Tesseract)return res();
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js';
+    s.onload=res;s.onerror=()=>rej(new Error('Could not load OCR engine (Internet needed).'));
+    document.head.appendChild(s);
+  });
+}
+$('ocrGo').onclick=async()=>{
+  if(!file){$('ocrMsg').innerHTML='<div class="msg">आधी फोटो निवडा. Choose a photo first.</div>';return}
+  $('ocrMsg').innerHTML='<div class="small">मजकूर वाचत आहे… (first run downloads language data)</div>';
+  $('prog').style.display='block';$('prog').value=0;
+  try{
+    await loadTess();
+    const r=await Tesseract.recognize(file,$('srcLang').value,{logger:m=>{if(m.progress!=null)$('prog').value=m.progress}});
+    const txt=r.data.text.trim();
+    $('prog').style.display='none';
+    if(!txt){$('ocrMsg').innerHTML='<div class="msg">मजकूर सापडला नाही. No text found; try a clearer, closer photo.</div>';return}
+    $('ocrMsg').innerHTML='';$('ocrText').value=txt;$('ocrCard').style.display='block';
+    await ocrTranslate();
+  }catch(e){$('prog').style.display='none';$('ocrMsg').innerHTML='<div class="msg">'+e.message+'</div>'}
+};
+async function ocrTranslate(){
+  const from=$('srcLang').value==='hin'?'hi':'en';
+  $('ocrOut').textContent='…';
+  try{ocrMr=await tr($('ocrText').value,from,'mr');$('ocrOut').textContent=ocrMr;speak(ocrMr,1,$('ocrMsg'))}
+  catch(e){$('ocrOut').textContent='';$('ocrMsg').innerHTML='<div class="msg">'+e.message+'</div>'}
+}
+$('ocrRe').onclick=ocrTranslate;
+$('ocrPlay').onclick=()=>speak(ocrMr,1,$('ocrMsg'));
+$('ocrSlow').onclick=()=>speak(ocrMr,.6,$('ocrMsg'));
+
+/* ---------- PWA ---------- */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>

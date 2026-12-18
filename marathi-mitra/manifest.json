@@ -1,0 +1,16 @@
+{
+  "name": "मराठी मित्र - Marathi Mitra",
+  "short_name": "मराठी मित्र",
+  "description": "Learn spoken Marathi: Hindi to Marathi translation, speaking practice and photo translation",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf7f3",
+  "theme_color": "#E8590C",
+  "lang": "mr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
